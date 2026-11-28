@@ -967,7 +967,9 @@ request, reinterpret another denominator basis, or treat the policy as a
 universal safety, sensory, solubility, or regulatory claim. If the policy
 permits less than one whole material dose increment at the requested volume,
 the request is rejected rather than treated as permission for a zero-only
-candidate.
+candidate. Both comparisons with the volume-scaled policy allowance use a
+relative tolerance of 1e-12 and zero absolute tolerance to accommodate
+floating-point rounding in unit conversion and volume scaling.
 
 The optimizer admits solid exact mass-fraction materials. See the
 [final mixture volume design](#9161-final-mixture-volume) for the aqueous

@@ -89,8 +89,9 @@ water volume. Its required `TreatmentMaterialUseLimitVolumeBasis` is calculation
 policy rather than report sampling context; the only current value is
 `OPTIMIZER_TOTAL_WATER_VOLUME`. The engine uses that requested total treated-
 water volume (the pre-dose blend volume) to validate the caller's explicit
-`maximum_mass`; it rejects a conflicting request rather than silently lowering that maximum. Finished-
-beverage, source-water, mash-water, or other process-volume bases are not
+`maximum_mass`; it rejects a conflicting request rather than silently lowering that maximum. The checks against the scaled policy allowance for both the
+maximum and one dose increment use a relative tolerance of 1e-12 and zero
+absolute tolerance. Finished-beverage, source-water, mash-water, or other process-volume bases are not
 silently reinterpreted as optimizer total water. The policy is not interpreted
 as a universal safety, sensory, solubility, or regulatory limit.
 

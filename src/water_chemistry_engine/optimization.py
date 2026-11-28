@@ -113,7 +113,6 @@ class OptimizerDiagnosticCode(StrEnum):
 
 
 _MASS_REL_TOL = 1e-12
-_MASS_ABS_TOL_GRAMS = 1e-12
 
 
 def _nonnegative_volume(value: ScalarQuantity, *, label: str) -> Quantity[float]:
@@ -395,7 +394,7 @@ class OptimizerRequest:
                 allowed_grams,
                 increment_grams,
                 rel_tol=_MASS_REL_TOL,
-                abs_tol=_MASS_ABS_TOL_GRAMS,
+                abs_tol=0.0,
             ):
                 raise ValueError(
                     "Optimizer material use limit permits no whole dose increment "
@@ -411,7 +410,7 @@ class OptimizerRequest:
                 maximum_grams,
                 allowed_grams,
                 rel_tol=_MASS_REL_TOL,
-                abs_tol=_MASS_ABS_TOL_GRAMS,
+                abs_tol=0.0,
             ):
                 raise ValueError(
                     "Optimizer material maximum mass exceeds the selected "

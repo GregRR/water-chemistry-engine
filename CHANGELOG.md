@@ -22,6 +22,9 @@ comparison-expansion milestone is in progress.
 
 ### Fixed
 
+- Scale practical-use-limit rounding tolerance with the dose so a fixed
+  gram allowance cannot admit excessive requests at small volumes or masses.
+
 - Count whole material dose increments against the declared batch maximum
   consistently across equivalent mass units and decimal precision settings.
 

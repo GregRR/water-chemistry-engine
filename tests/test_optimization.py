@@ -571,45 +571,42 @@ def test_optimizer_request_accepts_maximum_below_sourced_use_limit() -> None:
     assert request.material_constraints[0].use_limit is constraint.use_limit
 
 
-@pytest.mark.parametrize(
-    ("excess_grams", "accepted"),
-    ((0.5e-12, True), (2.0e-12, False)),
-)
+@pytest.mark.parametrize("unit", ["g", "fg"])
+@pytest.mark.parametrize("relative_excess", [0.0, 1e-13, 1e-9])
+@pytest.mark.parametrize("increment_at_maximum", [False, True])
 def test_optimizer_material_use_limit_boundary_tolerance(
-    excess_grams: float,
-    accepted: bool,
+    unit: str, relative_excess: float, increment_at_maximum: bool
 ) -> None:
+    maximum = Q_(1 + relative_excess, unit)
     material = ExactMassDosedTreatmentMaterial(
-        "gypsum", "Gypsum", GYPSUM, Q_(0.1, "gram")
+        "gypsum", "Gypsum", GYPSUM, maximum if increment_at_maximum else Q_(0.1, unit)
     )
     constraint = OptimizerMaterialConstraint(
-        material,
-        Q_(1.0 + excess_grams, "gram"),
-        use_limit=_material_use_limit(maximum=Q_(1.0, "gram / liter")),
+        material, maximum, use_limit=_material_use_limit(maximum=Q_(1, f"{unit}/L"))
     )
-
-    if not accepted:
-        with pytest.raises(
-            ValueError,
-            match="exceeds the selected practical use limit",
-        ):
+    if relative_excess == 1e-9:
+        message = (
+            "permits no whole dose increment"
+            if increment_at_maximum
+            else "exceeds the selected practical use limit"
+        )
+        with pytest.raises(ValueError, match=message):
             OptimizerRequest(
-                Q_(1, "liter"),
+                Q_(1, "L"),
                 (_source(),),
                 (constraint,),
                 SourceResolutionPolicy(False),
                 OptimizerBlendPolicy.FIXED,
             )
-        return
-
-    request = OptimizerRequest(
-        Q_(1, "liter"),
-        (_source(),),
-        (constraint,),
-        SourceResolutionPolicy(False),
-        OptimizerBlendPolicy.FIXED,
-    )
-    assert request.material_constraints == (constraint,)
+    else:
+        request = OptimizerRequest(
+            Q_(1, "L"),
+            (_source(),),
+            (constraint,),
+            SourceResolutionPolicy(False),
+            OptimizerBlendPolicy.FIXED,
+        )
+        assert request.material_constraints == (constraint,)
 
 
 @pytest.mark.parametrize(
@@ -650,14 +647,19 @@ def test_optimizer_request_rejects_maximum_above_sourced_use_limit(
         )
 
 
-def test_optimizer_request_rejects_use_limit_below_one_dose_increment() -> None:
+@pytest.mark.parametrize(
+    ("increment", "rate", "unit"), [(0.1, 0.05, "g"), (1.0, 0.001, "pg")]
+)
+def test_optimizer_request_rejects_use_limit_below_one_dose_increment(
+    increment: float, rate: float, unit: str
+) -> None:
     material = ExactMassDosedTreatmentMaterial(
-        "gypsum", "Gypsum", GYPSUM, Q_(0.1, "gram")
+        "gypsum", "Gypsum", GYPSUM, Q_(increment, unit)
     )
     constraint = OptimizerMaterialConstraint(
         material,
-        Q_(0.1, "gram"),
-        use_limit=_material_use_limit(maximum=Q_(0.05, "gram / liter")),
+        Q_(increment, unit),
+        use_limit=_material_use_limit(maximum=Q_(rate, f"{unit}/L")),
     )
 
     with pytest.raises(ValueError, match="permits no whole dose increment"):
