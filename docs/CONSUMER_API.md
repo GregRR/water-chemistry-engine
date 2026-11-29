@@ -91,7 +91,8 @@ policy rather than report sampling context; the only current value is
 water volume (the pre-dose blend volume) to validate the caller's explicit
 `maximum_mass`; it rejects a conflicting request rather than silently lowering that maximum. The checks against the scaled policy allowance for both the
 maximum and one dose increment use a relative tolerance of 1e-12 and zero
-absolute tolerance. Finished-beverage, source-water, mash-water, or other process-volume bases are not
+absolute tolerance. A volume-scaled allowance that overflows raises `ValueError`.
+Finished-beverage, source-water, mash-water, or other process-volume bases are not
 silently reinterpreted as optimizer total water. The policy is not interpreted
 as a universal safety, sensory, solubility, or regulatory limit.
 
@@ -551,7 +552,12 @@ interpretation boundary for presentation code.
 
 For a fixed blend, supply current source volumes that sum to the requested
 pre-dose volume. The request validates the declared quantities across volume
-units and raises `ValueError` for either a shortfall or an excess.
+units and raises `ValueError` for either a shortfall or an excess. When
+allocating by proportion, compute the last volume as the remainder using
+exact decimal or rational arithmetic in a common unit. For example, to split
+1 L equally three ways, use `Q_(Fraction(1, 3), "L")` for each source with
+`Fraction` from Python’s `fractions` module. Three float inputs of
+`Q_(1/3, "L")` declare a total of 0.9999999999999999 L.
 
 This fixed-blend example asks the engine to select a practical gypsum dose in
 whole 0.1 g increments. The batch-specific 2 g maximum is caller policy, not a

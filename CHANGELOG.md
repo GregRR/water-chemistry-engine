@@ -22,6 +22,8 @@ comparison-expansion milestone is in progress.
 
 ### Fixed
 
+- Reject a practical-use allowance that overflows when scaled to the batch volume.
+
 - Scale practical-use-limit rounding tolerance with the dose so a fixed
   gram allowance cannot admit excessive requests at small volumes or masses.
 

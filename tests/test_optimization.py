@@ -549,6 +549,25 @@ def test_optimizer_request_accepts_maximum_at_sourced_use_limit() -> None:
     assert request.material_constraints[0].use_limit is constraint.use_limit
 
 
+def test_use_limit_rejects_overflow_when_scaling_to_batch_volume() -> None:
+    limit = _material_use_limit(maximum=Q_(1e300, "g/L"))
+    volume = Q_(1e10, "L")
+    source = OptimizerSource(SourceWaterProfile("Source", ()), volume, volume)
+    material = ExactMassDosedTreatmentMaterial("gypsum", "Gypsum", GYPSUM, Q_(1, "g"))
+    constraint = OptimizerMaterialConstraint(material, Q_(1, "g"), use_limit=limit)
+
+    with pytest.raises(ValueError, match="scaled.*finite"):
+        limit.maximum_measured_mass_for(volume)
+    with pytest.raises(ValueError, match="scaled.*finite"):
+        OptimizerRequest(
+            volume,
+            (source,),
+            (constraint,),
+            SourceResolutionPolicy(False),
+            OptimizerBlendPolicy.FIXED,
+        )
+
+
 def test_optimizer_request_accepts_maximum_below_sourced_use_limit() -> None:
     material = ExactMassDosedTreatmentMaterial(
         "gypsum", "Gypsum", GYPSUM, Q_(0.1, "gram")

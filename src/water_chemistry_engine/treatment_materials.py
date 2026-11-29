@@ -322,7 +322,12 @@ class TreatmentMaterialUseLimit:
         )
         volume_liters = float(volume_ml.to("liter").magnitude)
         rate = float(self.normalized_maximum_measured_mass_per_volume.magnitude)
-        return Q_(rate * volume_liters, "gram")
+        maximum_grams = rate * volume_liters
+        if not isfinite(maximum_grams):
+            raise ValueError(
+                f"Volume-scaled maximum for use limit {self.key!r} must be finite."
+            )
+        return Q_(maximum_grams, "gram")
 
 
 @dataclass(frozen=True, slots=True)
