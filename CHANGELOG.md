@@ -3,10 +3,10 @@
 This project follows semantic versioning for the Water Chemistry Engine
 distribution and its repository milestones.
 
-## 0.5.0 - Unreleased
+## 0.5.0 - 2026-11-29
 
-Development of the total-alkalinity, treatment-material, profile, and
-comparison-expansion milestone is in progress.
+This release expands total-alkalinity calculations, treatment materials,
+and profile and target comparison support.
 
 ### Changed
 
